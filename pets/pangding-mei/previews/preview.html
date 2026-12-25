@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>胖丁妹 · Codex V2 智能伙伴预览</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; margin: 0; padding: 24px; background: #f6f7f9; color: #181a1f; }
+  @media (prefers-color-scheme: dark) { body { background: #14161a; color: #eceef2; } .card { background: #1d2027; border-color: #2d323d; } }
+  .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; padding: 20px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { margin: 0; font-size: 13px; opacity: 0.72; }
+  .stage-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .stage { width: 224px; height: 240px; border-radius: 12px; border: 1px dashed #c8ced8; display: grid; place-items: center; background: repeating-conic-gradient(#eceff3 0% 25%, #f9fafb 0% 50%) 50% / 16px 16px; position: relative; }
+  .sprite { width: 192px; height: 208px; background-image: url('../spritesheet.webp'); background-size: 1536px 2288px; background-repeat: no-repeat; image-rendering: auto; }
+  .controls { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 12px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { padding: 7px 12px; border-radius: 8px; border: 1px solid #d0d5dd; background: transparent; color: inherit; cursor: pointer; font-size: 13px; }
+  button.active { background: #f59e0b; color: #1a1200; border-color: #d97706; font-weight: 600; }
+  .meta { font-size: 12px; opacity: 0.78; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>胖丁妹（V2 · 1536×2288）实时精灵预览</h1>
+    <p class="sub">切换下方 9 组状态，或选择「鼠标跟随注视」在页面移动鼠标测试 16 方向眼神追踪。</p>
+  </div>
+  <div class="card stage-row">
+    <div class="stage" id="stage"><div class="sprite" id="sprite"></div></div>
+    <div class="controls">
+      <div class="btns" id="btns"></div>
+      <div class="meta" id="status"></div>
+    </div>
+  </div>
+</div>
+<script>
+const STATES = [
+  { id: 'idle', label: '待机 idle', row: 0, durs: [280,110,110,140,140,320] },
+  { id: 'running-right', label: '右跑 running-right', row: 1, durs: [120,120,120,120,120,120,120,220] },
+  { id: 'running-left', label: '左跑 running-left', row: 2, durs: [120,120,120,120,120,120,120,220] },
+  { id: 'waving', label: '招手 waving', row: 3, durs: [140,140,140,280] },
+  { id: 'jumping', label: '跳跃 jumping', row: 4, durs: [140,140,140,140,280] },
+  { id: 'failed', label: '失败 failed', row: 5, durs: [140,140,140,140,140,140,140,240] },
+  { id: 'waiting', label: '等待 waiting', row: 6, durs: [150,150,150,150,150,260] },
+  { id: 'running', label: '工作中 running', row: 7, durs: [120,120,120,120,120,220] },
+  { id: 'review', label: '检查 review', row: 8, durs: [150,150,150,150,150,280] },
+  { id: 'gaze-mouse', label: '鼠标跟随注视（16方向）', mode: 'mouse' },
+  { id: 'gaze-loop', label: '16方向自动循环', mode: 'gaze-loop' },
+];
+const sprite = document.getElementById('sprite');
+const stage = document.getElementById('stage');
+const btns = document.getElementById('btns');
+const status = document.getElementById('status');
+let current = STATES[0], frame = 0, timer = null;
+
+function setCell(row, col) {
+  sprite.style.backgroundPosition = `${-col * 192}px ${-row * 208}px`;
+}
+function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+function play(st) {
+  stop();
+  current = st;
+  frame = 0;
+  [...btns.children].forEach((b, i) => b.classList.toggle('active', STATES[i] === st));
+  if (st.mode === 'mouse') {
+    setCell(0, 6);
+    status.textContent = '模式：鼠标跟随注视（移动鼠标查看 000°–337.5° 实时切换；靠近中心回正 neutral）';
+    return;
+  }
+  if (st.mode === 'gaze-loop') {
+    const tick = () => {
+      const idx = frame % 16;
+      const row = 9 + Math.floor(idx / 8), col = idx % 8;
+      setCell(row, col);
+      status.textContent = `模式：16方向自动循环 · ${(idx * 22.5).toFixed(1).replace('.0','')}° (row ${row}, col ${col})`;
+      frame++;
+      timer = setTimeout(tick, 180);
+    };
+    tick();
+    return;
+  }
+  const tick = () => {
+    const col = frame % st.durs.length;
+    setCell(st.row, col);
+    status.textContent = `状态：${st.label} · 帧 ${col + 1}/${st.durs.length}（${st.durs[col]}ms）`;
+    const dur = st.durs[col];
+    frame++;
+    timer = setTimeout(tick, dur);
+  };
+  tick();
+}
+window.addEventListener('mousemove', (e) => {
+  if (current.mode !== 'mouse') return;
+  const rect = stage.getBoundingClientRect();
+  const dx = e.clientX - (rect.left + rect.width / 2);
+  const dy = e.clientY - (rect.top + rect.height / 2);
+  const dist = Math.hypot(dx, dy);
+  if (dist < 48) {
+    setCell(0, 6);
+    status.textContent = '模式：鼠标跟随注视 · 中心死区 neutral (row 0, col 6)';
+    return;
+  }
+  let deg = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
+  const idx = Math.round(deg / 22.5) % 16;
+  const row = 9 + Math.floor(idx / 8), col = idx % 8;
+  setCell(row, col);
+  status.textContent = `模式：鼠标跟随注视 · ${Math.round(deg)}° -> 档位 ${(idx * 22.5).toFixed(1).replace('.0','')}°`;
+});
+STATES.forEach(st => {
+  const b = document.createElement('button');
+  b.textContent = st.label;
+  b.onclick = () => play(st);
+  btns.appendChild(b);
+});
+play(STATES[0]);
+</script>
+</body>
+</html>
