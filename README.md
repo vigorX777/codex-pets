@@ -61,6 +61,25 @@
 - 跳落衔接：[idle-to-jump-to-idle.gif](pets/lumei/previews/idle-to-jump-to-idle.gif)
 - 浏览器交互预览（支持鼠标跟随 16 方向注视）：克隆后打开 `pets/lumei/previews/preview.html`
 
+### 牛娃 (`pets/niuwa`)
+
+穿着金黄毛绒小牛兜帽连体衣、对称炭灰弯牛角、棕领金牛铃与淡烟紫偶蹄棉靴的软萌小娃娃伙伴。
+
+- 规格：V2（`1536×2288`，透明 WebP + 无损 PNG）
+- 包含：9 组状态动画（`idle` / `running-right` / `running-left` / `waving` / `jumping` / `failed` / `waiting` / `running` / `review`）+ 独立 `neutral` 帧 + 16 方向顺时针眼神注视（`000°`–`337.5°`）
+
+![牛娃全状态动图](pets/niuwa/previews/all-states.gif)
+
+| 关键帧定格 | 16 方向注视循环 |
+| :---: | :---: |
+| ![关键帧定格](pets/niuwa/previews/motion-stills.png) | ![16方向注视循环](pets/niuwa/previews/look-loop.gif) |
+
+更多预览：
+- 总览接触表：[contact-sheet.png](pets/niuwa/previews/contact-sheet.png)
+- 16 方向对照：[look-directions.png](pets/niuwa/previews/look-directions.png)
+- 跳落衔接：[idle-to-jump-to-idle.gif](pets/niuwa/previews/idle-to-jump-to-idle.gif)
+- 浏览器交互预览（支持鼠标跟随 16 方向注视）：克隆后打开 `pets/niuwa/previews/preview.html`
+
 ## 本地安装方式（macOS）
 
 将对应伙伴目录复制到 `~/.codex/pets/` 下，重启 Codex / ChatGPT 客户端即可在伙伴列表中选用：
@@ -70,6 +89,7 @@ mkdir -p ~/.codex/pets
 cp -R pets/naiwa ~/.codex/pets/naiwa
 cp -R pets/kitty-mei ~/.codex/pets/kitty-mei
 cp -R pets/lumei ~/.codex/pets/lumei
+cp -R pets/niuwa ~/.codex/pets/niuwa
 ```
 
-> 提示：`pets/naiwa`、`pets/kitty-mei`、`pets/lumei` 内的 `pet.json` 与 `spritesheet.webp` 均已符合官方 V2 目录结构，也可直接用于 `Pets` 插件上传至个人账号云端。
+> 提示：`pets/naiwa`、`pets/kitty-mei`、`pets/lumei`、`pets/niuwa` 内的 `pet.json` 与 `spritesheet.webp` 均已符合官方 V2 目录结构，也可直接用于 `Pets` 插件上传至个人账号云端。
